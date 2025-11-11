@@ -62,20 +62,21 @@ import org.example.foodorder.core.MARGIN_SMALL
 import org.example.foodorder.core.MARGIN_XLARGE
 import org.example.foodorder.core.TEXT_REGULAR_2X
 import org.example.foodorder.core.TEXT_REGULAR_3X
+import org.example.foodorder.orders.home.state.HomeState
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun HomeScreen(onTapFood: () -> Unit) {
+fun HomeScreen(homeState: HomeState, onTapFood: (Int) -> Unit, onTapCart: () -> Unit) {
 
     Scaffold(
         containerColor = Color.White,
         topBar = {
-            HomeScreenAppBar()
+            HomeScreenAppBar(onTapCart = onTapCart)
         },
 
-    ) { innerPadding ->
+        ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             LazyColumn(
                 contentPadding = PaddingValues(
@@ -84,8 +85,11 @@ fun HomeScreen(onTapFood: () -> Unit) {
                 ),
                 verticalArrangement = Arrangement.spacedBy(MARGIN_MEDIUM_3)
             ) {
-                items((1..20).toList()) {
-                    FoodItemView(onTapFood = onTapFood)
+                items(count = homeState.restaurantList.count()) { index ->
+                    FoodItemView(
+                        restaurantVO = homeState.restaurantList[index],
+                        onTapFood = onTapFood
+                    )
                 }
 
                 item {
@@ -98,7 +102,7 @@ fun HomeScreen(onTapFood: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreenAppBar() {
+fun HomeScreenAppBar(onTapCart: () -> Unit) {
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.White,
@@ -113,7 +117,9 @@ fun HomeScreenAppBar() {
         },
         actions = {
             IconButton(
-                onClick = {},
+                onClick = {
+                    onTapCart()
+                },
                 modifier = Modifier.padding(end = MARGIN_CARD_MEDIUM_2)
             ) {
                 Icon(
@@ -125,11 +131,4 @@ fun HomeScreenAppBar() {
             }
         }
     )
-}
-
-
-@Composable
-@Preview
-fun HomeScreenPreview() {
-    HomeScreen(onTapFood = {})
 }

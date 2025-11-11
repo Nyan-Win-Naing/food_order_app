@@ -2,6 +2,7 @@ package org.example.foodorder.orders.cart.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,16 +41,39 @@ import org.example.foodorder.core.MARGIN_MEDIUM
 import org.example.foodorder.core.MARGIN_MEDIUM_2
 import org.example.foodorder.core.MARGIN_MEDIUM_3
 import org.example.foodorder.core.MARGIN_XLARGE
+import org.example.foodorder.orders.data.vos.FoodItemVO
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun CartItemView() {
+fun CartItemView(
+    cartItem: FoodItemVO?,
+    onTapAdd: (FoodItemVO?) -> Unit,
+    onTapRemove: (FoodItemVO?) -> Unit
+) {
+    var openAlertDialog by remember { mutableStateOf(false) }
+
+    when {
+        openAlertDialog -> {
+            ConfirmDialog(
+                onDismissRequest = {
+                    openAlertDialog = false
+                },
+                onConfirmation = {
+                    openAlertDialog = false
+                    onTapRemove(cartItem);
+                },
+                dialogTitle = "Remove ${cartItem?.name} ?",
+                dialogText = "Are you sure to remove item from cart list?",
+            )
+        }
+    }
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(MARGIN_MEDIUM_2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CartImage()
+        CartImage(imageUrl = cartItem?.imageUrl ?: "")
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(
@@ -53,30 +81,43 @@ fun CartItemView() {
             )
         ) {
             Text(
-                "Spicy Chicken Sandwich",
+                cartItem?.name ?: "",
                 fontSize = 15.sp,
             )
 
-            CountSectionView()
+            CountSectionView(
+                cartItem?.quantity ?: 0,
+                onTapAdd = {
+                    onTapAdd(cartItem);
+                },
+                onTapRemove = {
+
+                    if ((cartItem?.quantity ?: 0) > 1) {
+                        onTapRemove(cartItem);
+                    } else {
+                        openAlertDialog = true
+                    }
+                },
+            )
 
         }
         Text(
-            "$12.99"
+            "$${cartItem?.price ?: 0}"
         )
     }
 }
 
 @Composable
-fun CountSectionView() {
+fun CountSectionView(quantity: Int, onTapAdd: () -> Unit, onTapRemove: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(MARGIN_CARD_MEDIUM_2)) {
-        IncreaseButton(image = Res.drawable.remove)
-        Text("1")
-        IncreaseButton(image = Res.drawable.add)
+        IncreaseButton(image = Res.drawable.remove, onTap = onTapRemove)
+        Text(quantity.toString())
+        IncreaseButton(image = Res.drawable.add, onTapAdd)
     }
 }
 
 @Composable
-fun IncreaseButton(image: DrawableResource) {
+fun IncreaseButton(image: DrawableResource, onTap: () -> Unit) {
     Box(
         modifier = Modifier.clip(shape = CircleShape).background(color = Color.White)
             .border(
@@ -85,7 +126,9 @@ fun IncreaseButton(image: DrawableResource) {
                 shape = CircleShape
             )
             .width(MARGIN_XLARGE)
-            .height(MARGIN_XLARGE),
+            .height(MARGIN_XLARGE).clickable {
+                onTap()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -97,10 +140,10 @@ fun IncreaseButton(image: DrawableResource) {
 }
 
 @Composable
-fun CartImage() {
+fun CartImage(imageUrl: String) {
     SubcomposeAsyncImage(
         model = ImageRequest.Builder(LocalPlatformContext.current)
-            .data("https://burgerking.vn/media/catalog/product/cache/1/small_image/316x/9df78eab33525d08d6e5fb8d27136e95/t/h/thumnail_ex_chz_jr_cb_2.jpg")
+            .data(imageUrl)
             .crossfade(3000).build(),
         contentDescription = null,
         contentScale = ContentScale.Crop,

@@ -30,12 +30,13 @@ import org.example.foodorder.core.TEXT_REGULAR
 
 @Composable
 fun DetailCategoryListView(
+    foodCategoryList: List<String>,
     selectedCategory: String,
     onTapCategory: (String, Int) -> Unit,
     horizontalLazyState: LazyListState,
 ) {
 
-    val categoryItems = listOf<String>("Category 1", "Category 2", "Category 3", "Category 4");
+//    val categoryItems = listOf<String>("Category 1", "Category 2", "Category 3", "Category 4");
 
     Column {
         LazyRow(
@@ -46,7 +47,7 @@ fun DetailCategoryListView(
             state = horizontalLazyState,
             horizontalArrangement = Arrangement.spacedBy(MARGIN_XLARGE)
         ) {
-            itemsIndexed(categoryItems) { index, category ->
+            itemsIndexed(foodCategoryList) { index, category ->
                 Text(
                     category,
                     fontWeight = if (selectedCategory == category) FontWeight.Bold else FontWeight.SemiBold,

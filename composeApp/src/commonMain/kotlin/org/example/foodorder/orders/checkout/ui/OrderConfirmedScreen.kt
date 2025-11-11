@@ -35,14 +35,14 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun OrderConfirmedScreen(onTapBack: () -> Unit) {
+fun OrderConfirmedScreen(onTapBack: () -> Unit, backToHome: () -> Unit) {
     Scaffold(
         containerColor = Color.White,
         topBar = {
             AppBarWithBack(
                 title = "Order Confirmed",
                 onTapBack = {
-                    onTapBack();
+                    backToHome()
                 }
             )
         },
@@ -91,15 +91,15 @@ fun OrderConfirmedScreen(onTapBack: () -> Unit) {
                 }
 
                 item {
-                    ButtonView(label = "Confirm", onClick = {}, modifier = Modifier.fillMaxWidth())
+                    ButtonView(
+                        label = "Confirm",
+                        onClick = {
+                            backToHome()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
     }
-}
-
-@Preview
-@Composable
-fun OrderConfirmedPreview() {
-    OrderConfirmedScreen(onTapBack = {})
 }

@@ -54,8 +54,8 @@ fun ResetPasswordScreen(onTapBack: () -> Unit) {
 
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(MARGIN_MEDIUM_2)) {
-                        TextFieldView(hintText = "Password")
-                        TextFieldView(hintText = "Confirm Password")
+                        TextFieldView(hintText = "Password", value = "", onValueChanged = {})
+                        TextFieldView(hintText = "Confirm Password", value = "", onValueChanged = {})
                     }
                 }
 

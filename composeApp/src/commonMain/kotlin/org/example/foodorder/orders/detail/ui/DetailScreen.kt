@@ -20,10 +20,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
@@ -41,11 +44,47 @@ import org.example.foodorder.components.AppBarWithBack
 import org.example.foodorder.components.ButtonView
 import org.example.foodorder.core.BOTTOM_NAV_UNSELECTED_COLOR
 import org.example.foodorder.core.MARGIN_MEDIUM_2
+import org.example.foodorder.orders.data.vos.FoodItemVO
+import org.example.foodorder.orders.detail.state.DetailState
+import org.example.foodorder.orders.detail.viewmodel.DetailViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
-fun DetailScreen(onTapBack: () -> Unit, onTapCart: () -> Unit) {
-    var selectedCategory by remember { mutableStateOf("Category 1") }
+fun DetailRoute(viewModel: DetailViewModel, onTapBack: () -> Unit, onTapCart: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+
+    println("Detail Status is ======> ${state.detailStatus}")
+    DetailScreen(
+        state = state, onTapBack = onTapBack, onTapCart = onTapCart,
+        addToCart = { foodItem ->
+            if ((foodItem.quantity ?: 0) == 0) {
+                viewModel.addToCart(foodItem)
+            } else {
+                viewModel.removeFromCart(foodItem)
+            }
+        },
+    )
+}
+
+@Composable
+fun DetailScreen(
+    state: DetailState,
+    onTapBack: () -> Unit,
+    onTapCart: () -> Unit,
+    addToCart: (FoodItemVO) -> Unit
+) {
+
+
+    var selectedCategory by remember {
+        mutableStateOf(
+            ""
+        )
+    }
+
+    LaunchedEffect(state.restaurantDetail) {
+        selectedCategory = state.restaurantDetail?.getFoodCategoryList()?.first() ?: "";
+    }
 
     // Scroll To Position
     val verticalScrollState = rememberLazyListState()
@@ -61,7 +100,7 @@ fun DetailScreen(onTapBack: () -> Unit, onTapCart: () -> Unit) {
         containerColor = Color.White,
         topBar = {
             AppBarWithBack(
-                title = "Burger Joint",
+                title = state.restaurantDetail?.name ?: "",
                 onTapBack = {
                     onTapBack();
                 },
@@ -73,13 +112,15 @@ fun DetailScreen(onTapBack: () -> Unit, onTapCart: () -> Unit) {
                 state = verticalScrollState,
             ) {
                 item {
-                    DetailCoverImage()
+                    DetailCoverImage(imageUrl = state.restaurantDetail?.imageUrl ?: "")
                 }
 
                 stickyHeader {
                     Surface(color = Color.White) {
                         Column {
                             DetailCategoryListView(
+                                foodCategoryList = state.restaurantDetail?.getFoodCategoryList()
+                                    ?: listOf(),
                                 selectedCategory = selectedCategory,
                                 horizontalLazyState = horizontalScrollState,
                                 onTapCategory = { value, index ->
@@ -88,8 +129,13 @@ fun DetailScreen(onTapBack: () -> Unit, onTapCart: () -> Unit) {
                                     coroutineScope.launch {
                                         selectedItemIndex = index + 2
                                         selectedTabIndex = index
-                                        horizontalScrollState.animateScrollToItem(selectedTabIndex)
-                                        verticalScrollState.animateScrollToItem(selectedItemIndex, scrollOffset = -100)
+                                        horizontalScrollState.animateScrollToItem(
+                                            selectedTabIndex
+                                        )
+                                        verticalScrollState.animateScrollToItem(
+                                            selectedItemIndex,
+//                                            scrollOffset = -100
+                                        )
                                     }
                                 },
                             )
@@ -103,29 +149,36 @@ fun DetailScreen(onTapBack: () -> Unit, onTapCart: () -> Unit) {
                 }
 
 
-
-                items((1..4).toList()) {
-                    FoodListByCategory(value = it)
+                state.restaurantDetail?.foodCategories?.let {
+                    items(state.restaurantDetail.foodCategories.count()) { index ->
+                        FoodListByCategory(
+                            categoryVO = state.restaurantDetail.foodCategories[index],
+                            addToCart = addToCart
+                        )
+                    }
                 }
+
             }
 
-            ButtonView(
-                label = "View My Cart",
-                onClick = {
-                    onTapCart()
-                },
-                modifier = Modifier.padding(horizontal = MARGIN_MEDIUM_2).fillMaxWidth()
-                    .offset(y = -MARGIN_MEDIUM_2).align(Alignment.BottomCenter),
-            )
+            if (state.isShowCart) {
+                ButtonView(
+                    label = "View My Cart",
+                    onClick = {
+                        onTapCart()
+                    },
+                    modifier = Modifier.padding(horizontal = MARGIN_MEDIUM_2).fillMaxWidth()
+                        .offset(y = -MARGIN_MEDIUM_2).align(Alignment.BottomCenter),
+                )
+            }
         }
     }
 }
 
 @Composable
-fun DetailCoverImage() {
+fun DetailCoverImage(imageUrl: String) {
     SubcomposeAsyncImage(
         model = ImageRequest.Builder(LocalPlatformContext.current)
-            .data("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/18/a2/06/58/burger-shop.jpg?w=900&h=500&s=1")
+            .data(imageUrl)
             .crossfade(3000).build(),
         contentDescription = null,
         contentScale = ContentScale.Crop,
@@ -149,11 +202,4 @@ fun DetailCoverImage() {
         },
         modifier = Modifier.fillMaxWidth().height(200.dp)
     )
-}
-
-
-@Composable
-@Preview
-fun DetailScreenPreview() {
-    DetailScreen(onTapBack = {}, onTapCart = {})
 }

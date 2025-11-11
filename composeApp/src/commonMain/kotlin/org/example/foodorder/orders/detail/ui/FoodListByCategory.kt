@@ -54,27 +54,33 @@ import org.example.foodorder.core.TEXT_REGULAR
 import org.example.foodorder.core.TEXT_REGULAR_2X
 import org.example.foodorder.core.TEXT_REGULAR_3X
 import org.example.foodorder.core.TEXT_SMALL
+import org.example.foodorder.orders.data.vos.FoodCategoryVO
+import org.example.foodorder.orders.data.vos.FoodItemVO
 
 @Composable
-fun FoodListByCategory(value: Int) {
+fun FoodListByCategory(categoryVO: FoodCategoryVO, addToCart: (FoodItemVO) -> Unit) {
     Column(modifier = Modifier.padding(horizontal = MARGIN_MEDIUM_2)) {
         Text(
-            "Category $value",
+            categoryVO.name,
             fontWeight = FontWeight.Bold,
             fontSize = TEXT_REGULAR_3X,
             modifier = Modifier.padding(vertical = MARGIN_LARGE)
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(MARGIN_XLARGE)) {
-            (1..3).forEach {
-                FoodItemByCat()
+//            (1..3).forEach {
+//                FoodItemByCat()
+//            }
+
+            categoryVO.foodItems.forEach { foodItem ->
+                FoodItemByCat(foodItem = foodItem, addToCart = addToCart)
             }
         }
     }
 }
 
 @Composable
-fun FoodItemByCat() {
+fun FoodItemByCat(foodItem: FoodItemVO, addToCart: (FoodItemVO) -> Unit) {
 
     var isAdded by remember { mutableStateOf(false) };
 
@@ -91,12 +97,12 @@ fun FoodItemByCat() {
                 fontSize = TEXT_REGULAR
             )
             Text(
-                "Spicy Chicken Sandwich",
+                foodItem.name,
                 fontWeight = FontWeight.Bold,
                 fontSize = TEXT_REGULAR_2X
             )
             Text(
-                "Crispy chicken, spicy mayo, lettuce, tomato",
+                foodItem.description,
                 color = BOTTOM_NAV_UNSELECTED_COLOR,
                 fontSize = TEXT_REGULAR
             )
@@ -105,23 +111,30 @@ fun FoodItemByCat() {
                     .background(color = TEXT_FIELD_BACKGROUND_COLOR)
                     .padding(horizontal = MARGIN_MEDIUM_2, vertical = MARGIN_XSMALL)
             ) {
-                Text("$9.99", fontSize = TEXT_SMALL, fontWeight = FontWeight.SemiBold)
+                Text("${foodItem.price}$", fontSize = TEXT_SMALL, fontWeight = FontWeight.SemiBold)
             }
         }
-        FoodImageSquare(isAdded = isAdded, onTapAdd = {
-            isAdded = !isAdded;
-        })
+        FoodImageSquare(
+            imageUrl = foodItem.imageUrl,
+            quantity = foodItem.quantity ?: 0,
+            onTapAdd = {
+//                isAdded = !isAdded;
+
+
+                addToCart(foodItem);
+            },
+        )
     }
 }
 
 @Composable
-fun FoodImageSquare(isAdded: Boolean, onTapAdd: () -> Unit) {
+fun FoodImageSquare(quantity: Int, onTapAdd: () -> Unit, imageUrl: String) {
     Box(
 
     ) {
         SubcomposeAsyncImage(
             model = ImageRequest.Builder(LocalPlatformContext.current)
-                .data("https://daylambanh.edu.vn/wp-content/uploads/2024/04/cach-lam-banh-pizza.jpg")
+                .data(imageUrl)
                 .crossfade(3000).build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -159,14 +172,14 @@ fun FoodImageSquare(isAdded: Boolean, onTapAdd: () -> Unit) {
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (!isAdded)
+            if (quantity == 0)
                 Icon(
                     Icons.Default.Add,
                     contentDescription = null,
                     modifier = Modifier.size(MARGIN_LARGE)
                 )
             else
-                Text("1", fontSize = TEXT_REGULAR_2X, fontWeight = FontWeight.SemiBold)
+                Text(quantity.toString(), fontSize = TEXT_REGULAR_2X, fontWeight = FontWeight.SemiBold)
         }
     }
 }

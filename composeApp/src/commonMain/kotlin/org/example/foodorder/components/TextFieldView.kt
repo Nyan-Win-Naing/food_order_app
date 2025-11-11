@@ -14,10 +14,15 @@ import org.example.foodorder.core.TEXT_FIELD_BACKGROUND_COLOR
 import org.example.foodorder.core.TEXT_REGULAR
 
 @Composable
-fun TextFieldView(hintText: String, minLine: Int = 1) {
+fun TextFieldView(
+    hintText: String,
+    minLine: Int = 1,
+    value: String,
+    onValueChanged: (String) -> Unit,
+) {
     OutlinedTextField(
-        value = "",
-        onValueChange = { },
+        value = value,
+        onValueChange = onValueChanged,
         placeholder = {
             Text(
                 hintText,

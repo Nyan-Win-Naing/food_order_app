@@ -36,30 +36,31 @@ import org.example.foodorder.core.MARGIN_MEDIUM_2
 import org.example.foodorder.core.MARGIN_SMALL
 import org.example.foodorder.core.TEXT_REGULAR
 import org.example.foodorder.core.TEXT_REGULAR_2X
+import org.example.foodorder.orders.data.vos.RestaurantVO
 
 @Composable
-fun FoodItemView(onTapFood: () -> Unit) {
+fun FoodItemView(restaurantVO: RestaurantVO, onTapFood: (Int) -> Unit) {
     Column(
         modifier = Modifier.clickable{
-            onTapFood()
+            onTapFood(restaurantVO.id)
         }
     ) {
-        FoodImage()
+        FoodImage(imageUrl = restaurantVO.imageUrl)
         Spacer(modifier = Modifier.height(MARGIN_MEDIUM))
-        Text("Pizza Palace", fontWeight = FontWeight.Bold, fontSize = TEXT_REGULAR_2X)
+        Text(restaurantVO.name, fontWeight = FontWeight.Bold, fontSize = TEXT_REGULAR_2X)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(MARGIN_SMALL)) {
-                Text("Dinner, Lunch", color = BOTTOM_NAV_UNSELECTED_COLOR, fontSize = TEXT_REGULAR)
-                Text("4.8 ⭐ (3,300+)", color = BOTTOM_NAV_UNSELECTED_COLOR, fontSize = TEXT_REGULAR)
+                Text(restaurantVO.getCategoryList(), color = BOTTOM_NAV_UNSELECTED_COLOR, fontSize = TEXT_REGULAR)
+                Text("${restaurantVO.averageRating} ⭐ (3,300+)", color = BOTTOM_NAV_UNSELECTED_COLOR, fontSize = TEXT_REGULAR)
             }
             ButtonView(
                 label = "Order",
                 onClick = {
-                    onTapFood()
+                    onTapFood(restaurantVO.id)
                 },
                 modifier = Modifier,
                 contentPadding = PaddingValues(
@@ -72,10 +73,10 @@ fun FoodItemView(onTapFood: () -> Unit) {
 }
 
 @Composable
-fun FoodImage() {
+fun FoodImage(imageUrl: String) {
     SubcomposeAsyncImage(
         model = ImageRequest.Builder(LocalPlatformContext.current)
-            .data("https://daylambanh.edu.vn/wp-content/uploads/2024/04/cach-lam-banh-pizza.jpg")
+            .data(imageUrl)
             .crossfade(3000).build(),
         contentDescription = null,
         contentScale = ContentScale.Crop,

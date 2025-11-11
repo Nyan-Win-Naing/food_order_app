@@ -75,7 +75,7 @@ fun ForgetPasswordScreen(onTapBack: () -> Unit, onTapContinue: () -> Unit) {
                 }
 
                 item {
-                    TextFieldView(hintText = "Email")
+                    TextFieldView(hintText = "Email", value = "", onValueChanged = {})
                 }
             }
 

@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import org.example.foodorder.core.LOGOUT_BUTTON_BACKGROUND
@@ -24,8 +26,10 @@ fun ButtonView(
     contentPadding: PaddingValues = PaddingValues(vertical = MARGIN_CARD_MEDIUM_2),
     isLogout: Boolean = false,
 ) {
+    val haptic = LocalHapticFeedback.current
     Button(
         onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onClick();
         },
         shape = RoundedCornerShape(MARGIN_CARD_MEDIUM_2),
